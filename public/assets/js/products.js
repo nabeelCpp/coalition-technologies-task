@@ -40,7 +40,7 @@ function renderProducts(data) {
             <td>${product.price}</td>
             <td>${ product.created_at }</td>
             <td>${product.total}</td>
-            <td><a href="#" class="btn btn-danger btn-sm delete-product" data-id="${product.id}">Delete</a></td>
+            <td><a href="#" class="btn btn-danger btn-sm delete-product" data-id="${product.id}" onclick="if(!confirm('Are you sure you want to delete this product?')){return false;}else{deleteProduct('${product.id}');}">Delete</a></td>
         `;
         productTableBody.appendChild(row);
     });
@@ -95,4 +95,31 @@ function showAlert(message, type = 'success') {
     setTimeout(() => {
         alert.remove();
     }, 5000); // Remove the alert after 5 seconds
+}
+
+
+function deleteProduct(productId) {
+    const deleteButton = document.querySelector(`.delete-product[data-id="${productId}"]`);
+    if (deleteButton) {
+        deleteButton.disabled = true;
+    }
+    fetch(`${productUrl}/${productId}`, {
+        method: 'DELETE',
+        headers: {
+            'X-CSRF-TOKEN': csrfToken
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        showAlert(data.message);
+        renderProducts(data);
+    })
+    .catch(error => {
+        console.error(error);
+    })
+    .finally(() => {
+        if (deleteButton) {
+            deleteButton.disabled = false;
+        }
+    });
 }
