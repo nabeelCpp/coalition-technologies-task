@@ -6,6 +6,9 @@ const alertContainer = document.getElementById('alertContainer');
 const productUrl = productForm.dataset.url;
 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
+let editingRow = null;
+let originalRowContent = null;
+
 async function getProducts() {
     try {
         const response = await fetch(productUrl, {
@@ -34,13 +37,17 @@ function renderProducts(data) {
     productTableBody.innerHTML = '';
     products.forEach(product => {
         const row = document.createElement('tr');
+        row.dataset.id = product.id;
         row.innerHTML = `
             <td>${product.product_name}</td>
             <td>${product.quantity}</td>
             <td>${product.price}</td>
             <td>${ product.created_at }</td>
             <td>${product.total}</td>
-            <td><a href="#" class="btn btn-danger btn-sm delete-product" data-id="${product.id}" onclick="if(!confirm('Are you sure you want to delete this product?')){return false;}else{deleteProduct('${product.id}');}">Delete</a></td>
+            <td>
+            <button type="button" class="btn btn-primary btn-sm edit-product" data-id="${product.id}">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm delete-product" data-id="${product.id}" onclick="if(!confirm('Are you sure you want to delete this product?')){return false;}else{deleteProduct('${product.id}');}">Delete</button>
+            </td>
         `;
         productTableBody.appendChild(row);
     });
@@ -123,3 +130,107 @@ function deleteProduct(productId) {
         }
     });
 }
+
+productTableBody.addEventListener('click', function (event) {
+    const editButton = event.target.closest('.edit-product');
+    const updateButton = event.target.closest('.update-product');
+    const cancelButton = event.target.closest('.cancel-product');
+    if (editButton) {
+        editProduct(editButton.closest('tr'));
+    }
+    if (updateButton) {
+        updateProduct(updateButton.closest('tr'));
+    }
+    if (cancelButton) {
+        cancelEdit();
+    }
+});
+
+function editProduct(row) {
+    if (editingRow === row) {
+        return;
+    }
+    cancelEdit();
+    editingRow = row;
+    originalRowContent = row.innerHTML;
+    const cells = row.cells;
+    const productName = cells[0].textContent;
+    const quantity = cells[1].textContent;
+    const price = cells[2].textContent;
+    cells[0].replaceChildren(
+        createInput('text', productName, 'product_name')
+    );
+    cells[1].replaceChildren(
+        createInput('number', quantity, 'quantity')
+    );
+    cells[2].replaceChildren(
+        createInput('number', price, 'price')
+    );
+
+    cells[5].innerHTML = `
+        <button type="button"
+            class="btn btn-success btn-sm update-product">
+            Update
+        </button>
+        <button type="button"
+            class="btn btn-secondary btn-sm cancel-product">
+            Cancel
+        </button>
+    `;
+}
+
+function cancelEdit() {
+    if (editingRow) {
+        editingRow.innerHTML = originalRowContent;
+
+        editingRow = null;
+        originalRowContent = null;
+    }
+}
+
+
+function createInput(type, value, name) {
+    const input = document.createElement('input');
+
+    input.type = type;
+    input.name = name;
+    input.value = value;
+    input.className = 'form-control form-control-sm';
+    input.required = true;
+
+    if (type === 'number') {
+        input.min = '0';
+        input.step = name === 'price' ? '0.01' : '1';
+    }
+
+    return input;
+}
+
+function updateProduct(row) {
+    const cells = row.cells;
+    const productName = cells[0].querySelector('input').value;
+    const quantity = cells[1].querySelector('input').value;
+    const price = cells[2].querySelector('input').value;
+    fetch(`${productUrl}/${row.dataset.id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify({
+            product_name: productName,
+            quantity: quantity,
+            price: price
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        showAlert(data.message);
+        renderProducts(data);
+    })
+    .catch(error => {
+        console.error(error);
+    });
+}
+
+
