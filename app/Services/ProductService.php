@@ -125,11 +125,12 @@ class ProductService
      * @author M Nabeel Arshad
      * Get grand total of all products.
      *
-     * @return float
+     * @return string
      */
-    public function getGrandTotal(): float
+    public function getGrandTotal(): string
     {
         $products = $this->getAll();
-        return collect($products)->sum('total');
+        $sum = collect($products)->sum('total');
+        return number_format($sum, 2);
     }
 }
