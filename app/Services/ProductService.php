@@ -31,7 +31,7 @@ class ProductService
         if($products) {
             # return records ordered by submission datetime
             usort($products, function($a, $b) {
-                return strtotime($b['created_at']) <=> strtotime($a['created_at']);
+                return strtotime($b['submitted_at']) <=> strtotime($a['submitted_at']);
             });
             return $products;
         }
@@ -60,7 +60,7 @@ class ProductService
     public function create(array $product): void
     {
         $product['id'] = Str::uuid()->toString();
-        $product['created_at'] = now()->toDateTimeString();
+        $product['submitted_at'] = now()->toDateTimeString();
         $product['total'] = $product['price'] * $product['quantity'];
         $existingProducts = $this->getAll();
         $existingProducts[] = $product;
@@ -114,7 +114,7 @@ class ProductService
             if ($product['id'] === $id) {
                 $product = array_merge($product, $data);
                 $product['total'] = $product['price'] * $product['quantity'];
-                $product['updated_at'] = now()->toDateTimeString();
+                $product['submitted_at'] = now()->toDateTimeString();
                 break;
             }
         }

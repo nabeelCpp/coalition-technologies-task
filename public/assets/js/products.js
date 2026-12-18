@@ -42,7 +42,7 @@ function renderProducts(data) {
             <td>${product.product_name}</td>
             <td>${product.quantity}</td>
             <td>${product.price}</td>
-            <td>${ product.created_at }</td>
+            <td>${ product.submitted_at }</td>
             <td>${product.total}</td>
             <td>
             <button type="button" class="btn btn-primary btn-sm edit-product" data-id="${product.id}">Edit</button>
