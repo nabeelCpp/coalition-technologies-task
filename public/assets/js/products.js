@@ -34,6 +34,11 @@ async function getProducts() {
 function renderProducts(data) {
     const products = data.products;
     const grandTotalValue = data.grand_total;
+    if(!products || products.length === 0) {
+        productTableBody.innerHTML = '<tr><td colspan="6" class="text-center">No products found.</td></tr>';
+        grandTotal.textContent = '';
+        return;
+    }
     productTableBody.innerHTML = '';
     products.forEach(product => {
         const row = document.createElement('tr');
