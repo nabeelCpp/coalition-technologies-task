@@ -19,7 +19,7 @@
         <div class="card shadow-sm mb-4">
             <div class="card-body p-4">
                 <h2 class="h5 fw-bold mb-4" id="formTitle">Add Product</h2>
-                <form id="productForm">
+                <form id="productForm" data-url="{{ route('ajax.products.store') }}">
                     @csrf
                     <input type="hidden" name="product_id" id="product_id">
                     <div class="row g-3">
@@ -83,5 +83,6 @@
         </div>
     </div>
     <script src="{{ asset('assets/bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/js/products.js') }}"></script>
 </body>
 </html>
